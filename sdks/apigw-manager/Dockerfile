@@ -1,11 +1,11 @@
-FROM python:3.11.10-slim-bullseye
-
+FROM mirrors.tencent.com/blueking/python:3.11.10-ts3
 ENV LC_ALL=C.UTF-8
 ENV LANG=C.UTF-8
 
 RUN python3 -m venv /opt/venv
 ENV PATH="/opt/venv/bin:/apigw-manager/bin:$PATH"
-RUN pip3 install --upgrade pip
+RUN pip3 install --upgrade pip && \
+    pip3 install poetry
 
 COPY src /apigw-manager/src
 COPY demo /apigw-manager/demo
@@ -16,7 +16,7 @@ COPY poetry.lock /apigw-manager/poetry.lock
 COPY README.md /apigw-manager/README.md
 
 WORKDIR /apigw-manager
-RUN pip3 install .[demo,kubernetes]
+RUN /opt/venv/bin/pip install -e .[demo,kubernetes]
 RUN python manage.py migrate
 
 WORKDIR /data
